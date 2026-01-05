@@ -84,6 +84,7 @@
             width: 250px;
             background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
             padding: 2rem 0;
+            flex-shrink: 0;
         }
         
         .nav-item {
@@ -359,7 +360,8 @@
                 width: 100%;
                 display: flex;
                 overflow-x: auto;
-                padding: 1rem 0;
+                padding: 0;
+                background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
             }
             
             .nav-item {
@@ -368,6 +370,7 @@
                 padding: 1rem 1.5rem;
                 border-left: none;
                 border-bottom: 3px solid transparent;
+                text-align: center;
             }
             
             .nav-item.active {
@@ -377,6 +380,10 @@
         }
         
         @media (max-width: 768px) {
+            body {
+                padding: 0;
+            }
+            
             .header {
                 padding: 1rem;
             }
@@ -402,17 +409,42 @@
                 margin: 1rem auto;
             }
             
+            .main-panel {
+                border-radius: 12px;
+                min-height: auto;
+            }
+            
+            .sidebar {
+                border-radius: 12px 12px 0 0;
+            }
+            
+            .nav-item {
+                min-width: 120px;
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .nav-item i {
+                display: block;
+                margin: 0 0 0.25rem 0;
+                font-size: 1rem;
+            }
+            
             .stats {
-                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-                gap: 0.75rem;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.5rem;
             }
             
             .stat-card {
-                padding: 1rem;
+                padding: 1rem 0.5rem;
             }
             
             .stat-number {
-                font-size: 1.8rem;
+                font-size: 1.5rem;
+            }
+            
+            .stat-label {
+                font-size: 0.8rem;
             }
             
             .content-area {
@@ -431,6 +463,7 @@
             .btn {
                 width: 100%;
                 justify-content: center;
+                padding: 0.75rem 1rem;
             }
             
             .form-row {
@@ -447,15 +480,28 @@
                 flex-direction: column;
                 align-items: flex-start;
                 gap: 0.75rem;
+                padding: 0.75rem;
             }
             
             .user-item button {
                 align-self: flex-end;
                 width: auto;
+                padding: 0.5rem 0.75rem;
+                font-size: 0.8rem;
             }
             
             .form-container {
                 padding: 1rem;
+                margin-bottom: 1rem;
+            }
+            
+            .form-control {
+                padding: 0.75rem;
+                font-size: 16px;
+            }
+            
+            .user-list {
+                max-height: 250px;
             }
         }
         
@@ -470,6 +516,7 @@
             
             .container {
                 margin: 0.5rem auto;
+                padding: 0 0.25rem;
             }
             
             .stats {
@@ -486,23 +533,39 @@
             }
             
             .sidebar {
-                padding: 0.5rem 0;
+                padding: 0;
             }
             
             .nav-item {
-                min-width: 120px;
-                padding: 0.75rem 1rem;
-                font-size: 0.9rem;
+                min-width: 100px;
+                padding: 0.75rem 0.5rem;
+                font-size: 0.8rem;
             }
             
-            .form-control {
+            .nav-item span {
+                display: none;
+            }
+            
+            .nav-item i {
+                margin: 0;
+                font-size: 1.2rem;
+            }
+            
+            .form-container {
                 padding: 0.75rem;
-                font-size: 16px; /* Prevents zoom on iOS */
             }
             
             .btn {
-                padding: 0.75rem 1rem;
+                padding: 0.75rem;
                 font-size: 0.9rem;
+            }
+            
+            .user-item {
+                padding: 0.5rem;
+            }
+            
+            .section-header h2 {
+                font-size: 1.2rem;
             }
         }
     </style>
@@ -794,6 +857,8 @@
                         <button class="btn btn-danger" onclick="clearAttendance()"><i class="fas fa-calendar-times"></i> Clear Attendance</button>
                         <button class="btn btn-danger" onclick="clearMarks()"><i class="fas fa-file-alt"></i> Clear Marks</button>
                         <button class="btn btn-danger" onclick="clearTimetable()"><i class="fas fa-table"></i> Clear Timetables</button>
+                        <button class="btn btn-danger" onclick="deleteAllUsers()"><i class="fas fa-users-slash"></i> Delete All Users</button>
+                        <button class="btn btn-danger" onclick="deleteAllRecords()"><i class="fas fa-trash-alt"></i> Delete All Records</button>
                     </div>
                 </div>
             </div>
@@ -1135,6 +1200,14 @@
         });
         
         async function deleteUser(userId) {
+            const password = prompt('Enter admin password to delete this user:');
+            if (!password) return;
+            
+            if (password !== 'admin123') {
+                alert('Incorrect password!');
+                return;
+            }
+            
             if (!confirm('Are you sure you want to delete this user? This will also delete all their attendance and marks data.')) {
                 return;
             }
@@ -1152,6 +1225,14 @@
         }
         
         async function clearAttendance() {
+            const password = prompt('Enter admin password to clear all attendance:');
+            if (!password) return;
+            
+            if (password !== 'admin123') {
+                alert('Incorrect password!');
+                return;
+            }
+            
             if (!confirm('Are you sure you want to clear ALL attendance records? This cannot be undone.')) {
                 return;
             }
@@ -1165,6 +1246,14 @@
         }
         
         async function clearMarks() {
+            const password = prompt('Enter admin password to clear all marks:');
+            if (!password) return;
+            
+            if (password !== 'admin123') {
+                alert('Incorrect password!');
+                return;
+            }
+            
             if (!confirm('Are you sure you want to clear ALL marks? This cannot be undone.')) {
                 return;
             }
@@ -1178,6 +1267,14 @@
         }
         
         async function clearTimetable() {
+            const password = prompt('Enter admin password to clear all timetables:');
+            if (!password) return;
+            
+            if (password !== 'admin123') {
+                alert('Incorrect password!');
+                return;
+            }
+            
             if (!confirm('Are you sure you want to clear ALL timetable entries? This cannot be undone.')) {
                 return;
             }
@@ -1190,9 +1287,89 @@
             alert(result.message);
         }
         
+        async function deleteAllUsers() {
+            const password = prompt('Enter admin password to delete all users (except admin):');
+            if (!password) return;
+            
+            if (password !== 'admin123') {
+                alert('Incorrect password!');
+                return;
+            }
+            
+            if (!confirm('⚠️ DANGER: This will delete ALL faculty and students! Are you absolutely sure?')) {
+                return;
+            }
+            
+            if (!confirm('This action cannot be undone. Type YES to confirm:') || 
+                prompt('Type "DELETE ALL USERS" to confirm:') !== 'DELETE ALL USERS') {
+                alert('Operation cancelled.');
+                return;
+            }
+            
+            try {
+                // Delete all faculty
+                for (const faculty of allFaculty) {
+                    await fetch(`/admin/delete-user/${faculty.id}`, { method: 'DELETE' });
+                }
+                
+                // Delete all students
+                for (const student of allStudents) {
+                    await fetch(`/admin/delete-user/${student.id}`, { method: 'DELETE' });
+                }
+                
+                alert('All users deleted successfully!');
+                loadUsers();
+            } catch (error) {
+                alert('Error deleting users: ' + error.message);
+            }
+        }
+        
+        async function deleteAllRecords() {
+            const password = prompt('Enter admin password to delete ALL data:');
+            if (!password) return;
+            
+            if (password !== 'admin123') {
+                alert('Incorrect password!');
+                return;
+            }
+            
+            if (!confirm('⚠️ EXTREME DANGER: This will delete ALL users, attendance, marks, and timetables! Are you absolutely sure?')) {
+                return;
+            }
+            
+            if (prompt('Type "DELETE EVERYTHING" to confirm:') !== 'DELETE EVERYTHING') {
+                alert('Operation cancelled.');
+                return;
+            }
+            
+            try {
+                // Clear all data
+                await fetch('/admin/clear-attendance', { method: 'DELETE' });
+                await fetch('/admin/clear-marks', { method: 'DELETE' });
+                await fetch('/admin/clear-timetable', { method: 'DELETE' });
+                
+                // Delete all users
+                for (const faculty of allFaculty) {
+                    await fetch(`/admin/delete-user/${faculty.id}`, { method: 'DELETE' });
+                }
+                for (const student of allStudents) {
+                    await fetch(`/admin/delete-user/${student.id}`, { method: 'DELETE' });
+                }
+                
+                alert('All records deleted successfully! System reset complete.');
+                loadUsers();
+            } catch (error) {
+                alert('Error deleting records: ' + error.message);
+            }
+        }
+        
 
 
         loadUsers();
     </script>
+    
+    <footer style="text-align: center; padding: 1rem; color: #666; font-size: 0.8rem; background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px);">
+        © 2024 Vel Vinayagam M.Sc Data Science. All rights reserved.
+    </footer>
 </body>
 </html>
