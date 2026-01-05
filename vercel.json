@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "server.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/server.js"
+    }
+  ],
+  "env": {
+    "MONGODB_URI": "mongodb+srv://velusbk_db_user:LvK8QRXBEDpfheXI@studenthub.3k3pzb1.mongodb.net/?appName=studenthub",
+    "NODE_ENV": "production"
+  }
+}

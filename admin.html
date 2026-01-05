@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - SBK</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #dc2626;
+            --primary-dark: #991b1b;
+            --secondary: #dc2626;
+            --light: #f8f9fa;
+            --dark: #dc2626;
+            --success: #dc2626;
+            --danger: #dc2626;
+            --warning: #dc2626;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --card-shadow: 0 10px 30px rgba(220, 38, 38, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%); 
+            min-height: 100vh;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .header { 
+            background: rgba(255, 255, 255, 0.15); 
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            color: white; 
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .header h1 { 
+            font-size: 1.8rem; 
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .container { 
+            max-width: 1200px; 
+            margin: 2rem auto; 
+            padding: 0 1.5rem; 
+        }
+        
+        .main-panel {
+            display: flex;
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            min-height: 600px;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 2rem 0;
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+        
+        .nav-item.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-left-color: white;
+        }
+        
+        .nav-item i {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .content-area {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        .section-header {
+            margin-bottom: 2rem;
+        }
+        
+        .section-header h2 {
+            color: var(--dark);
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .section-header p {
+            color: #666;
+            font-size: 1rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .form-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-container h3 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .inline-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+        
+        .user-lists {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        .list-container h3 {
+            color: var(--dark);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        }
+        
+        .search-box {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+        
+        .search-box input {
+            padding-right: 2.5rem;
+        }
+        
+        .search-box i {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            pointer-events: none;
+        }
+        
+        .user-item.hidden {
+            display: none;
+        }
+        
+        .form-group { 
+            margin-bottom: 1rem; 
+        }
+        
+        .form-group label { 
+            display: block; 
+            margin-bottom: 0.5rem; 
+            font-weight: 600; 
+            color: #555; 
+            font-size: 0.95rem;
+        }
+        
+        .form-control { 
+            width: 100%; 
+            padding: 0.75rem; 
+            border: 2px solid #e1e5e9; 
+            border-radius: 8px; 
+            font-size: 0.9rem; 
+            transition: var(--transition); 
+            background: white;
+        }
+        
+        .form-control:focus { 
+            outline: none; 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15); 
+        }
+        
+        .btn { 
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); 
+            color: white; 
+            border: none; 
+            padding: 0.75rem 1.5rem; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            transition: var(--transition); 
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .btn:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.4); 
+        }
+        
+        .user-list { 
+            margin-top: 1rem; 
+            max-height: 300px; 
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+        
+        .user-item { 
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); 
+            padding: 1rem; 
+            margin-bottom: 0.75rem; 
+            border-radius: 10px; 
+            border-left: 4px solid var(--primary); 
+            transition: var(--transition);
+        }
+        
+        .user-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .user-item:hover {
+            transform: translateX(5px);
+        }
+        
+        .logout-btn { 
+            background: rgba(255, 255, 255, 0.2); 
+            border: none; 
+            color: white; 
+            padding: 0.75rem 1.5rem; 
+            border-radius: 25px; 
+            cursor: pointer; 
+            transition: var(--transition); 
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .logout-btn:hover { 
+            background: rgba(255, 255, 255, 0.3); 
+            transform: translateY(-2px);
+        }
+        
+        .stats { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 1.25rem; 
+            margin-bottom: 2rem; 
+        }
+        
+        .stat-card { 
+            background: rgba(255, 255, 255, 0.9); 
+            padding: 1.5rem; 
+            border-radius: 15px; 
+            text-align: center; 
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stat-number { 
+            font-size: 2.25rem; 
+            font-weight: bold; 
+            color: var(--primary); 
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label { 
+            color: #666; 
+            font-weight: 500;
+        }
+        
+        small {
+            color: #666;
+            font-size: 0.85rem;
+            display: block;
+            margin-top: 0.5rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .main-panel {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                display: flex;
+                overflow-x: auto;
+                padding: 1rem 0;
+            }
+            
+            .nav-item {
+                white-space: nowrap;
+                min-width: 150px;
+                padding: 1rem 1.5rem;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+            }
+            
+            .nav-item.active {
+                border-left: none;
+                border-bottom-color: white;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                padding: 1rem;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .logout-btn {
+                align-self: flex-end;
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .container {
+                padding: 0 0.5rem;
+                margin: 1rem auto;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+                gap: 0.75rem;
+            }
+            
+            .stat-card {
+                padding: 1rem;
+            }
+            
+            .stat-number {
+                font-size: 1.8rem;
+            }
+            
+            .content-area {
+                padding: 1rem;
+            }
+            
+            .section-header h2 {
+                font-size: 1.4rem;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+            
+            .user-lists {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .user-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            
+            .user-item button {
+                align-self: flex-end;
+                width: auto;
+            }
+            
+            .form-container {
+                padding: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header {
+                padding: 0.75rem;
+            }
+            
+            .header h1 {
+                font-size: 1.2rem;
+            }
+            
+            .container {
+                margin: 0.5rem auto;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+            
+            .stat-card {
+                padding: 0.75rem;
+            }
+            
+            .content-area {
+                padding: 0.75rem;
+            }
+            
+            .sidebar {
+                padding: 0.5rem 0;
+            }
+            
+            .nav-item {
+                min-width: 120px;
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .form-control {
+                padding: 0.75rem;
+                font-size: 16px; /* Prevents zoom on iOS */
+            }
+            
+            .btn {
+                padding: 0.75rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div>
+                <h1><i class="fas fa-user-shield"></i> Admin Dashboard</h1>
+                <p>Manage faculty and student accounts</p>
+            </div>
+            <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="faculty-count">0</div>
+                <div class="stat-label">Faculty Members</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="student-count">0</div>
+                <div class="stat-label">Students</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="total-users">0</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+        
+        <div class="main-panel">
+            <div class="sidebar">
+                <div class="nav-item active" onclick="showSection('users')">
+                    <i class="fas fa-users"></i>
+                    <span>User Management</span>
+                </div>
+                <div class="nav-item" onclick="showSection('subjects')">
+                    <i class="fas fa-book"></i>
+                    <span>Subjects & Timetable</span>
+                </div>
+                <div class="nav-item" onclick="showSection('data')">
+                    <i class="fas fa-database"></i>
+                    <span>Data Management</span>
+                </div>
+            </div>
+            
+            <div class="content-area">
+                <!-- User Management Section -->
+                <div id="users-section" class="section active">
+                    <div class="section-header">
+                        <h2>User Management</h2>
+                        <p>Create and manage faculty and student accounts</p>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn" onclick="toggleForm('faculty-form-container')"><i class="fas fa-chalkboard-teacher"></i> Add Faculty</button>
+                        <button class="btn" onclick="toggleForm('student-form-container')"><i class="fas fa-user-graduate"></i> Add Student</button>
+                        <button class="btn" onclick="toggleForm('bulk-upload-container')"><i class="fas fa-upload"></i> Bulk Upload</button>
+                    </div>
+                    
+                    <div id="faculty-form-container" class="form-container" style="display: none;">
+                        <h3>Create Faculty Account</h3>
+                        <form id="faculty-form" class="inline-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Faculty ID</label>
+                                    <input type="text" name="id" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Name</label>
+                                    <input type="text" name="name" class="form-control" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Password</label>
+                                    <input type="password" name="password" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" name="email" class="form-control" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Create Faculty</button>
+                        </form>
+                    </div>
+                    
+                    <div id="student-form-container" class="form-container" style="display: none;">
+                        <h3>Create Student Account</h3>
+                        <form id="student-form" class="inline-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Student ID</label>
+                                    <input type="text" name="id" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Name</label>
+                                    <input type="text" name="name" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Department</label>
+                                    <select name="department" class="form-control" required>
+                                        <option value="">Select Department</option>
+                                        <option value="TAMIL">TAMIL</option>
+                                        <option value="ENGLISH">ENGLISH</option>
+                                        <option value="MATHS">MATHS</option>
+                                        <option value="COMPUTER SCIENCE">COMPUTER SCIENCE</option>
+                                        <option value="INFORMATION TECHNOLOGY">INFORMATION TECHNOLOGY</option>
+                                        <option value="BCA">BCA</option>
+                                        <option value="CHEMISTRY">CHEMISTRY</option>
+                                        <option value="PHYSICAL EDUCATION">PHYSICAL EDUCATION</option>
+                                        <option value="HISTORY">HISTORY</option>
+                                        <option value="BCOM">BCOM</option>
+                                        <option value="BECOM CA">BECOM CA</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Password</label>
+                                    <input type="password" name="password" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" name="email" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Starting Year</label>
+                                    <input type="number" name="startYear" class="form-control" min="2020" max="2030" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Class</label>
+                                    <input type="text" name="className" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Roll Number</label>
+                                    <input type="text" name="rollNo" class="form-control" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Create Student</button>
+                        </form>
+                    </div>
+                    
+                    <div id="bulk-upload-container" class="form-container" style="display: none;">
+                        <h3>Bulk Upload Students</h3>
+                        <form id="bulk-upload-form" class="inline-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Upload CSV File</label>
+                                    <input type="file" name="csvFile" class="form-control" accept=".csv" required>
+                                    <small>CSV format: id,password,name,department,startYear,className,rollNo,email</small>
+                                </div>
+                                <div class="form-group">
+                                    <button type="submit" class="btn btn-primary"><i class="fas fa-upload"></i> Upload</button>
+                                    <button type="button" class="btn" onclick="downloadTemplate()" style="background: #28a745;"><i class="fas fa-download"></i> Template</button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    
+                    <div class="user-lists">
+                        <div class="list-container">
+                            <h3>Faculty List</h3>
+                            <div class="search-box">
+                                <input type="text" id="faculty-search" class="form-control" placeholder="Search faculty by name, ID, or email..." oninput="searchUsers('faculty')">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <div id="faculty-list" class="user-list"></div>
+                        </div>
+                        <div class="list-container">
+                            <h3>Student List</h3>
+                            <div class="search-box">
+                                <input type="text" id="student-search" class="form-control" placeholder="Search students by name, ID, department, class..." oninput="searchUsers('student')">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <div id="student-list" class="user-list"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Subjects Section -->
+                <div id="subjects-section" class="section">
+                    <div class="section-header">
+                        <h2>Subjects & Timetable Management</h2>
+                        <p>Manage subjects and create timetables</p>
+                    </div>
+                    
+                    <div class="form-container">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Select Department</label>
+                                <select id="dept-select" class="form-control">
+                                    <option value="">Select Department</option>
+                                    <option value="TAMIL">TAMIL</option>
+                                    <option value="ENGLISH">ENGLISH</option>
+                                    <option value="MATHS">MATHS</option>
+                                    <option value="COMPUTER SCIENCE">COMPUTER SCIENCE</option>
+                                    <option value="INFORMATION TECHNOLOGY">INFORMATION TECHNOLOGY</option>
+                                    <option value="BCA">BCA</option>
+                                    <option value="CHEMISTRY">CHEMISTRY</option>
+                                    <option value="PHYSICAL EDUCATION">PHYSICAL EDUCATION</option>
+                                    <option value="HISTORY">HISTORY</option>
+                                    <option value="BCOM">BCOM</option>
+                                    <option value="BECOM CA">BECOM CA</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Select Year</label>
+                                <select id="year-select" class="form-control" disabled>
+                                    <option value="">Select Year</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div id="subject-management" style="display: none;">
+                            <form id="subject-form" class="inline-form">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Subject Name</label>
+                                        <input type="text" id="subject-name" class="form-control" placeholder="Enter subject name" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <button type="submit" class="btn btn-primary"><i class="fas fa-plus-circle"></i> Add Subject</button>
+                                    </div>
+                                </div>
+                            </form>
+                            <div id="subjects-list" class="user-list"></div>
+                            
+                            <div id="timetable-section" style="display: none;">
+                                <h3>Create Timetable</h3>
+                                <form id="timetable-form" class="inline-form">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>Day</label>
+                                            <select name="dayOfWeek" class="form-control" required>
+                                                <option value="">Select Day</option>
+                                                <option value="Monday">Monday</option>
+                                                <option value="Tuesday">Tuesday</option>
+                                                <option value="Wednesday">Wednesday</option>
+                                                <option value="Thursday">Thursday</option>
+                                                <option value="Friday">Friday</option>
+                                                <option value="Saturday">Saturday</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Time Slot</label>
+                                            <select name="timeSlot" class="form-control" required>
+                                                <option value="">Select Time</option>
+                                                <option value="9-10">9:00 - 10:00 AM</option>
+                                                <option value="10-11">10:00 - 11:00 AM</option>
+                                                <option value="11-12">11:00 - 12:00 PM</option>
+                                                <option value="12-1">12:00 - 1:00 PM</option>
+                                                <option value="2-3">2:00 - 3:00 PM</option>
+                                                <option value="3-4">3:00 - 4:00 PM</option>
+                                                <option value="4-5">4:00 - 5:00 PM</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Subject</label>
+                                            <select name="subjectName" id="timetable-subjects" class="form-control" required>
+                                                <option value="">Select Subject</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Faculty</label>
+                                            <select name="facultyId" id="timetable-faculty" class="form-control" required>
+                                                <option value="">Select Faculty</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary"><i class="fas fa-plus-circle"></i> Add to Timetable</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Data Management Section -->
+                <div id="data-section" class="section">
+                    <div class="section-header">
+                        <h2>Data Management</h2>
+                        <p>Clear system data and manage records</p>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-danger" onclick="clearAttendance()"><i class="fas fa-calendar-times"></i> Clear Attendance</button>
+                        <button class="btn btn-danger" onclick="clearMarks()"><i class="fas fa-file-alt"></i> Clear Marks</button>
+                        <button class="btn btn-danger" onclick="clearTimetable()"><i class="fas fa-table"></i> Clear Timetables</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allFaculty = [];
+        let allStudents = [];
+        
+        function searchUsers(type) {
+            const searchInput = document.getElementById(type + '-search');
+            const searchTerm = searchInput.value.toLowerCase();
+            const userList = document.getElementById(type + '-list');
+            const users = type === 'faculty' ? allFaculty : allStudents;
+            
+            if (!searchTerm) {
+                displayUsers(type, users);
+                return;
+            }
+            
+            const filteredUsers = users.filter(user => {
+                const searchableText = [
+                    user.name,
+                    user.id,
+                    user.email,
+                    user.department,
+                    user.className,
+                    user.rollNo,
+                    user.joinYear
+                ].filter(Boolean).join(' ').toLowerCase();
+                
+                return searchableText.includes(searchTerm);
+            });
+            
+            displayUsers(type, filteredUsers);
+        }
+        
+        function displayUsers(type, users) {
+            const listElement = document.getElementById(type + '-list');
+            
+            if (type === 'faculty') {
+                listElement.innerHTML = users.map(f => 
+                    `<div class="user-item">
+                        <div><strong>${f.name}</strong> (${f.id})<br><small>${f.email}</small></div>
+                        <button class="btn" onclick="deleteUser('${f.id}')" style="background: #dc2626; padding: 0.5rem 1rem; font-size: 0.8rem;"><i class="fas fa-trash"></i></button>
+                    </div>`
+                ).join('') || '<div class="user-item">No faculty members found</div>';
+            } else {
+                listElement.innerHTML = users.map(s => 
+                    `<div class="user-item">
+                        <div><strong>${s.name}</strong> (${s.id})<br><small>Dept: ${s.department || 'N/A'} | Year: ${s.joinYear || 'N/A'}<br>Class: ${s.className} | Roll: ${s.rollNo}</small></div>
+                        <button class="btn" onclick="deleteUser('${s.id}')" style="background: #dc2626; padding: 0.5rem 1rem; font-size: 0.8rem;"><i class="fas fa-trash"></i></button>
+                    </div>`
+                ).join('') || '<div class="user-item">No students found</div>';
+            }
+        }
+        
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').classList.add('active');
+            
+            // Add active class to clicked nav item
+            event.currentTarget.classList.add('active');
+        }
+        
+        function toggleForm(containerId) {
+            const container = document.getElementById(containerId);
+            container.style.display = container.style.display === 'none' ? 'block' : 'none';
+        }
+
+        document.getElementById('faculty-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            data.role = 'faculty';
+            
+            const response = await fetch('/admin/create-user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            alert(result.message);
+            if (result.success) {
+                e.target.reset();
+                loadUsers();
+            }
+        });
+
+        document.getElementById('student-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            data.role = 'student';
+            
+            const response = await fetch('/admin/create-user', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            alert(result.message);
+            if (result.success) {
+                e.target.reset();
+                loadUsers();
+            }
+        });
+
+        async function loadUsers() {
+            try {
+                const facultyResponse = await fetch('/admin/users/faculty');
+                const faculty = await facultyResponse.json();
+                allFaculty = faculty;
+                displayUsers('faculty', faculty);
+
+                const studentResponse = await fetch('/admin/users/student');
+                const students = await studentResponse.json();
+                allStudents = students;
+                displayUsers('student', students);
+                
+                // Update stats
+                document.getElementById('faculty-count').textContent = faculty.length;
+                document.getElementById('student-count').textContent = students.length;
+                document.getElementById('total-users').textContent = faculty.length + students.length;
+            } catch (error) {
+                console.error('Error loading users:', error);
+                // Show demo data for frontend preview
+                document.getElementById('faculty-count').textContent = '0';
+                document.getElementById('student-count').textContent = '0';
+                document.getElementById('total-users').textContent = '0';
+            }
+        }
+
+        function logout() {
+            window.location.href = '/';
+        }
+        
+        window.downloadTemplate = downloadTemplate;
+
+        // Live preview of year range
+        document.querySelector('input[name="startYear"]').addEventListener('input', function() {
+            const startYear = parseInt(this.value);
+            const small = this.nextElementSibling;
+            if (startYear && startYear >= 2020 && startYear <= 2030) {
+                const endYear = startYear + 3;
+                small.textContent = `Will create: ${startYear}-${endYear} (3-year UG program)`;
+                small.style.color = '#28a745';
+            } else {
+                small.textContent = 'Will automatically create 3-year range (e.g., 2025 → 2025-2028)';
+                small.style.color = '#666';
+            }
+        });
+
+        // Bulk upload form
+        document.getElementById('bulk-upload-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const fileInput = e.target.querySelector('input[type="file"]');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a CSV file');
+                return;
+            }
+            
+            const text = await file.text();
+            const lines = text.split('\n').filter(line => line.trim());
+            const students = [];
+            
+            // Skip header row
+            for (let i = 1; i < lines.length; i++) {
+                const [id, password, name, department, startYear, className, rollNo, email] = lines[i].split(',');
+                if (id && password && name) {
+                    students.push({
+                        id: id.trim(),
+                        password: password.trim(),
+                        name: name.trim(),
+                        department: department.trim(),
+                        startYear: startYear.trim(),
+                        className: className.trim(),
+                        rollNo: rollNo.trim(),
+                        email: email.trim(),
+                        role: 'student'
+                    });
+                }
+            }
+            
+            if (students.length === 0) {
+                alert('No valid student data found in CSV');
+                return;
+            }
+            
+            const response = await fetch('/admin/bulk-create-students', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ students })
+            });
+            
+            const result = await response.json();
+            alert(`${result.message}\nCreated: ${result.created}\nFailed: ${result.failed}`);
+            
+            if (result.created > 0) {
+                e.target.reset();
+                loadUsers();
+            }
+        });
+        
+        // Download CSV template
+        function downloadTemplate() {
+            const csvContent = 'id,password,name,department,startYear,className,rollNo,email\nSTU001,pass123,John Doe,COMPUTER SCIENCE,2025,CS-A,1,john@example.com\nSTU002,pass123,Jane Smith,INFORMATION TECHNOLOGY,2025,IT-A,2,jane@example.com';
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'student_template.csv';
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Subject management
+        document.getElementById('dept-select').addEventListener('change', async function() {
+            const department = this.value;
+            const yearSelect = document.getElementById('year-select');
+            
+            if (department) {
+                const response = await fetch(`/admin/department-years/${department}`);
+                const years = await response.json();
+                
+                yearSelect.innerHTML = '<option value="">Select Year</option>';
+                years.forEach(year => {
+                    yearSelect.innerHTML += `<option value="${year}">${year}</option>`;
+                });
+                yearSelect.disabled = false;
+            } else {
+                yearSelect.disabled = true;
+                document.getElementById('subject-management').style.display = 'none';
+            }
+        });
+        
+        document.getElementById('year-select').addEventListener('change', function() {
+            if (this.value) {
+                document.getElementById('subject-management').style.display = 'block';
+                loadSubjects();
+            } else {
+                document.getElementById('subject-management').style.display = 'none';
+            }
+        });
+        
+        document.getElementById('subject-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const department = document.getElementById('dept-select').value;
+            const joinYear = document.getElementById('year-select').value;
+            const subjectName = document.getElementById('subject-name').value;
+            
+            const response = await fetch('/admin/add-subject', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ department, joinYear, subjectName })
+            });
+            
+            const result = await response.json();
+            alert(result.message);
+            
+            if (result.success) {
+                document.getElementById('subject-name').value = '';
+                loadSubjects();
+            }
+        });
+        
+        async function loadSubjects() {
+            const department = document.getElementById('dept-select').value;
+            const joinYear = document.getElementById('year-select').value;
+            
+            if (department && joinYear) {
+                const response = await fetch(`/admin/subjects/${department}/${joinYear}`);
+                const subjects = await response.json();
+                
+                document.getElementById('subjects-list').innerHTML = subjects.map(s => 
+                    `<div class="user-item">${s.subjectName}</div>`
+                ).join('') || '<div class="user-item">No subjects found</div>';
+                
+                // Load timetable section
+                if (subjects.length > 0) {
+                    document.getElementById('timetable-section').style.display = 'block';
+                    loadTimetableData(subjects);
+                }
+            }
+        }
+        
+        async function loadTimetableData(subjects) {
+            // Load subjects for timetable
+            const subjectSelect = document.getElementById('timetable-subjects');
+            subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+            subjects.forEach(s => {
+                subjectSelect.innerHTML += `<option value="${s.subjectName}">${s.subjectName}</option>`;
+            });
+            
+            // Load faculty list for timetable dropdown
+            const facultyResponse = await fetch('/admin/users/faculty');
+            const faculty = await facultyResponse.json();
+            const facultySelect = document.getElementById('timetable-faculty');
+            facultySelect.innerHTML = '<option value="">Select Faculty</option>';
+            faculty.forEach(f => {
+                facultySelect.innerHTML += `<option value="${f.id}">${f.name} (${f.id})</option>`;
+            });
+        }
+        
+        document.getElementById('timetable-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData);
+            data.department = document.getElementById('dept-select').value;
+            data.joinYear = document.getElementById('year-select').value;
+            
+            const response = await fetch('/admin/add-timetable', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            
+            const result = await response.json();
+            alert(result.message);
+            
+            if (result.success) {
+                e.target.reset();
+            }
+        });
+        
+        async function deleteUser(userId) {
+            if (!confirm('Are you sure you want to delete this user? This will also delete all their attendance and marks data.')) {
+                return;
+            }
+            
+            const response = await fetch(`/admin/delete-user/${userId}`, {
+                method: 'DELETE'
+            });
+            
+            const result = await response.json();
+            alert(result.message);
+            
+            if (result.success) {
+                loadUsers();
+            }
+        }
+        
+        async function clearAttendance() {
+            if (!confirm('Are you sure you want to clear ALL attendance records? This cannot be undone.')) {
+                return;
+            }
+            
+            const response = await fetch('/admin/clear-attendance', {
+                method: 'DELETE'
+            });
+            
+            const result = await response.json();
+            alert(result.message);
+        }
+        
+        async function clearMarks() {
+            if (!confirm('Are you sure you want to clear ALL marks? This cannot be undone.')) {
+                return;
+            }
+            
+            const response = await fetch('/admin/clear-marks', {
+                method: 'DELETE'
+            });
+            
+            const result = await response.json();
+            alert(result.message);
+        }
+        
+        async function clearTimetable() {
+            if (!confirm('Are you sure you want to clear ALL timetable entries? This cannot be undone.')) {
+                return;
+            }
+            
+            const response = await fetch('/admin/clear-timetable', {
+                method: 'DELETE'
+            });
+            
+            const result = await response.json();
+            alert(result.message);
+        }
+        
+
+
+        loadUsers();
+    </script>
+</body>
+</html>
