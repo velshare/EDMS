@@ -105,6 +105,19 @@
             box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15); 
         }
         
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .form-row {
+            display: grid;
+            gap: 1rem;
+            align-items: end;
+        }
+        
         .btn { 
             background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); 
             color: white; 
@@ -262,139 +275,175 @@
             <div id="assigned-subjects" class="student-grid"></div>
         </div>
 
-        <div class="card" id="attendance-section" style="display: none;">
-            <h2>Mark Attendance</h2>
-            <p>Date: <span id="current-date"></span></p>
-            <div class="form-group">
-                <label>Select Subject</label>
-                <select id="attendance-subject" class="form-control">
-                    <option value="">Select Subject</option>
-                </select>
+        <div class="card" id="subject-details" style="display: none;">
+            <h2 id="subject-title">Subject Details</h2>
+            <div class="action-buttons" style="margin-bottom: 1rem;">
+                <button class="btn" onclick="showAttendanceView()" id="attendance-tab"><i class="fas fa-calendar-check"></i> Mark Attendance</button>
+                <button class="btn" onclick="showMarksView()" id="marks-tab" style="background: #28a745;"><i class="fas fa-star"></i> Add Marks</button>
+                <button class="btn" onclick="backToSubjects()" style="background: #6c757d;"><i class="fas fa-arrow-left"></i> Back to Subjects</button>
             </div>
-            <div id="students-attendance" class="student-grid"></div>
-        </div>
-
-        <div class="card" id="marks-section" style="display: none;">
-            <h2>Add Marks</h2>
-            <form id="marks-form">
-                <div class="form-group">
-                    <label>Select Subject</label>
-                    <select name="subjectName" id="marks-subject" class="form-control" required>
-                        <option value="">Select Subject</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Exam Type</label>
-                    <select name="examType" class="form-control" required>
-                        <option value="">Select Exam Type</option>
-                        <option value="internal1">Internal 1</option>
-                        <option value="internal2">Internal 2</option>
-                        <option value="semester">Semester</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Select Student</label>
-                    <select name="studentId" id="marks-students" class="form-control" required>
-                        <option value="">Select Student</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label>Marks</label>
-                    <input type="number" name="marks" class="form-control" min="0" max="100" required>
-                </div>
-                <button type="submit" class="btn"><i class="fas fa-plus-circle"></i> Add Marks</button>
-            </form>
-        </div>
-        
-        <div class="card">
-            <h2>My Attendance Records</h2>
-            <button class="btn" onclick="loadAttendanceRecords()" style="margin-bottom: 1rem;"><i class="fas fa-refresh"></i> Load Records</button>
-            <div id="attendance-records" class="student-grid"></div>
-        </div>
-        
-        <div class="card">
-            <h2>My Marks Records</h2>
-            <button class="btn" onclick="loadMarksRecords()" style="margin-bottom: 1rem;"><i class="fas fa-refresh"></i> Load Records</button>
-            <div id="marks-records" class="student-grid"></div>
+            
+            <!-- Attendance View -->
+            <div id="attendance-view">
+                <h3>Mark Attendance - <span id="attendance-date"></span></h3>
+                <div id="students-attendance" class="student-grid"></div>
+            </div>
+            
+            <!-- Marks View -->
+            <div id="marks-view" style="display: none;">
+                <h3>Add Marks</h3>
+                <form id="marks-form" style="margin-bottom: 1rem;">
+                    <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 1rem; align-items: end;">
+                        <div class="form-group">
+                            <label>Student</label>
+                            <select name="studentId" id="marks-students" class="form-control" required>
+                                <option value="">Select Student</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Exam Type</label>
+                            <select name="examType" class="form-control" required>
+                                <option value="">Select Exam</option>
+                                <option value="internal1">Internal 1</option>
+                                <option value="internal2">Internal 2</option>
+                                <option value="semester">Semester</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Marks</label>
+                            <input type="number" name="marks" class="form-control" min="0" max="100" required>
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                    </div>
+                    <input type="hidden" name="subjectName" id="hidden-subject-name">
+                </form>
+                <div id="marks-records" class="student-grid"></div>
+            </div>
         </div>
     </div>
 
     <script>
         let assignedSubjects = [];
-        let currentSubject = '';
+        let currentSubject = null;
         let students = [];
 
-        document.getElementById('current-date').textContent = new Date().toLocaleDateString();
+        document.getElementById('attendance-date').textContent = new Date().toLocaleDateString();
 
         async function loadAssignedSubjects() {
-            // Get faculty ID from URL parameters or localStorage
-            const urlParams = new URLSearchParams(window.location.search);
-            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId');
-            
-            const url = facultyId ? `/faculty/assigned-subjects?facultyId=${facultyId}` : '/faculty/assigned-subjects';
-            const response = await fetch(url);
-            assignedSubjects = await response.json();
-            
-            const subjectsDiv = document.getElementById('assigned-subjects');
-            subjectsDiv.innerHTML = assignedSubjects.map(subject => `
-                <div class="student-card" onclick="selectSubject('${subject.subjectName}', '${subject.department}', '${subject.joinYear}')" style="cursor: pointer;">
-                    <h4>${subject.subjectName}</h4>
-                    <p>Dept: ${subject.department} | Year: ${subject.joinYear}</p>
-                </div>
-            `).join('') || '<div class="student-card">No subjects assigned</div>';
-            
-            // Populate subject dropdowns
-            const attendanceSubject = document.getElementById('attendance-subject');
-            const marksSubject = document.getElementById('marks-subject');
-            
-            const subjectOptions = assignedSubjects.map(s => 
-                `<option value="${s.subjectName}" data-dept="${s.department}" data-year="${s.joinYear}">${s.subjectName} (${s.department} - ${s.joinYear})</option>`
-            ).join('');
-            
-            attendanceSubject.innerHTML = '<option value="">Select Subject</option>' + subjectOptions;
-            marksSubject.innerHTML = '<option value="">Select Subject</option>' + subjectOptions;
+            try {
+                // Get faculty ID from URL parameters or localStorage
+                const urlParams = new URLSearchParams(window.location.search);
+                let facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId');
+                
+                // If no facultyId, try to get from login session
+                if (!facultyId) {
+                    // For demo purposes, use a default faculty ID
+                    facultyId = 'FAC001';
+                }
+                
+                console.log('Loading subjects for faculty:', facultyId);
+                
+                const url = `/faculty/assigned-subjects?facultyId=${facultyId}`;
+                const response = await fetch(url);
+                assignedSubjects = await response.json();
+                
+                console.log('Assigned subjects:', assignedSubjects);
+                
+                const subjectsDiv = document.getElementById('assigned-subjects');
+                if (assignedSubjects && assignedSubjects.length > 0) {
+                    subjectsDiv.innerHTML = assignedSubjects.map(subject => `
+                        <div class="student-card" onclick="selectSubject('${subject.subjectName}', '${subject.department}', '${subject.joinYear}')" style="cursor: pointer; transition: all 0.3s ease;">
+                            <h4><i class="fas fa-book"></i> ${subject.subjectName}</h4>
+                            <p><i class="fas fa-building"></i> ${subject.department}</p>
+                            <p><i class="fas fa-calendar"></i> ${subject.joinYear}</p>
+                            <small style="color: #666; margin-top: 0.5rem; display: block;">Click to view students</small>
+                        </div>
+                    `).join('');
+                } else {
+                    subjectsDiv.innerHTML = '<div class="student-card">No subjects assigned to this faculty. Please contact admin to assign subjects in timetable.</div>';
+                }
+            } catch (error) {
+                console.error('Error loading assigned subjects:', error);
+                document.getElementById('assigned-subjects').innerHTML = '<div class="student-card">Error loading subjects. Please try again.</div>';
+            }
         }
         
-        function selectSubject(subjectName, department, joinYear) {
-            currentSubject = subjectName;
-            document.getElementById('attendance-section').style.display = 'block';
-            document.getElementById('marks-section').style.display = 'block';
+        async function selectSubject(subjectName, department, joinYear) {
+            currentSubject = {
+                name: subjectName,
+                department: department,
+                joinYear: joinYear
+            };
             
-            // Set selected subject in dropdowns
-            document.getElementById('attendance-subject').value = subjectName;
-            document.getElementById('marks-subject').value = subjectName;
+            // Update subject title
+            document.getElementById('subject-title').innerHTML = `
+                <i class="fas fa-book"></i> ${subjectName} 
+                <small style="color: #666; font-size: 0.8em; display: block; margin-top: 0.25rem;">
+                    ${department} - ${joinYear}
+                </small>
+            `;
             
-            loadStudentsForSubject(department, joinYear);
+            // Hide subjects list and show subject details
+            document.querySelector('.card').style.display = 'none';
+            document.getElementById('subject-details').style.display = 'block';
+            
+            // Load students for this subject
+            await loadStudentsForSubject(department, joinYear);
+            
+            // Show attendance view by default
+            showAttendanceView();
         }
         
         async function loadStudentsForSubject(department, joinYear) {
-            const response = await fetch(`/faculty/students/${department}/${joinYear}`);
-            students = await response.json();
-            
-            updateStudentsList();
-            checkExistingAttendance();
+            try {
+                const response = await fetch(`/faculty/students/${department}/${joinYear}`);
+                students = await response.json();
+                
+                console.log('Students loaded:', students.length);
+                updateStudentsList();
+                updateMarksStudentsList();
+                await checkExistingAttendance();
+            } catch (error) {
+                console.error('Error loading students:', error);
+                students = [];
+            }
         }
         
         function updateStudentsList() {
             const attendanceDiv = document.getElementById('students-attendance');
-            const marksStudents = document.getElementById('marks-students');
+            
+            if (students.length === 0) {
+                attendanceDiv.innerHTML = '<div class="student-card">No students found in this class</div>';
+                return;
+            }
             
             attendanceDiv.innerHTML = students.map(student => `
                 <div class="student-card">
-                    <h4>${student.name}</h4>
-                    <p>ID: ${student.id} | Class: ${student.className} | Roll: ${student.rollNo}</p>
-                    <button class="attendance-btn present" id="present-${student.id}" onclick="markAttendance('${student.id}', 'present')"><i class="fas fa-check"></i> Present</button>
-                    <button class="attendance-btn" id="absent-${student.id}" onclick="markAttendance('${student.id}', 'absent')"><i class="fas fa-times"></i> Absent</button>
+                    <h4><i class="fas fa-user-graduate"></i> ${student.name}</h4>
+                    <p><strong>ID:</strong> ${student.id}</p>
+                    <p><strong>Roll:</strong> ${student.rollNo} | <strong>Class:</strong> ${student.className}</p>
+                    <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                        <button class="attendance-btn present" id="present-${student.id}" onclick="markAttendance('${student.id}', 'present')">
+                            <i class="fas fa-check"></i> Present
+                        </button>
+                        <button class="attendance-btn" id="absent-${student.id}" onclick="markAttendance('${student.id}', 'absent')">
+                            <i class="fas fa-times"></i> Absent
+                        </button>
+                    </div>
                 </div>
             `).join('');
-            
+        }
+        
+        function updateMarksStudentsList() {
+            const marksStudents = document.getElementById('marks-students');
             marksStudents.innerHTML = '<option value="">Select Student</option>' + 
                 students.map(s => `<option value="${s.id}">${s.name} (${s.id})</option>`).join('');
         }
 
         async function markAttendance(studentId, status) {
-            const subjectName = document.getElementById('attendance-subject').value;
-            if (!subjectName) {
+            if (!currentSubject) {
                 alert('Please select a subject first');
                 return;
             }
@@ -406,15 +455,15 @@
             absentBtn.disabled = true;
             
             const urlParams = new URLSearchParams(window.location.search);
-            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId');
+            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId') || 'FAC001';
             
-            const url = facultyId ? `/faculty/attendance?facultyId=${facultyId}` : '/faculty/attendance';
+            const url = `/faculty/attendance?facultyId=${facultyId}`;
             const response = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     studentId,
-                    subjectName,
+                    subjectName: currentSubject.name,
                     status,
                     date: new Date().toISOString().split('T')[0]
                 })
@@ -422,12 +471,13 @@
 
             const result = await response.json();
             if (result.success) {
-                alert(`Attendance marked as ${status} for ${subjectName}`);
+                alert(`Attendance marked as ${status} for ${currentSubject.name}`);
                 // Keep buttons disabled after successful marking
             } else {
                 // Re-enable buttons if there was an error
                 presentBtn.disabled = false;
                 absentBtn.disabled = false;
+                alert('Error marking attendance');
             }
         }
 
@@ -435,11 +485,12 @@
             e.preventDefault();
             const formData = new FormData(e.target);
             const data = Object.fromEntries(formData);
+            data.subjectName = currentSubject.name;
 
             const urlParams = new URLSearchParams(window.location.search);
-            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId');
+            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId') || 'FAC001';
             
-            const url = facultyId ? `/faculty/marks?facultyId=${facultyId}` : '/faculty/marks';
+            const url = `/faculty/marks?facultyId=${facultyId}`;
             const response = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -448,25 +499,44 @@
 
             const result = await response.json();
             alert(result.success ? 'Marks added successfully' : result.message || 'Error adding marks');
-            if (result.success) e.target.reset();
+            if (result.success) {
+                e.target.reset();
+                loadMarksRecords();
+            }
         });
-
-        function logout() {
-            window.location.href = '/';
+        
+        function showAttendanceView() {
+            document.getElementById('attendance-view').style.display = 'block';
+            document.getElementById('marks-view').style.display = 'none';
+            document.getElementById('attendance-tab').style.background = 'linear-gradient(135deg, #dc2626 0%, #dc2626 100%)';
+            document.getElementById('marks-tab').style.background = '#28a745';
+        }
+        
+        function showMarksView() {
+            document.getElementById('attendance-view').style.display = 'none';
+            document.getElementById('marks-view').style.display = 'block';
+            document.getElementById('attendance-tab').style.background = '#6c757d';
+            document.getElementById('marks-tab').style.background = 'linear-gradient(135deg, #28a745 0%, #20c997 100%)';
+            loadMarksRecords();
+        }
+        
+        function backToSubjects() {
+            document.querySelector('.card').style.display = 'block';
+            document.getElementById('subject-details').style.display = 'none';
+            currentSubject = null;
         }
 
         async function checkExistingAttendance() {
-            const subjectName = document.getElementById('attendance-subject').value;
-            if (!subjectName || students.length === 0) return;
+            if (!currentSubject || students.length === 0) return;
             
             const today = new Date().toISOString().split('T')[0];
             const urlParams = new URLSearchParams(window.location.search);
-            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId');
+            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId') || 'FAC001';
             
             // Check attendance for each student
             for (const student of students) {
                 try {
-                    const response = await fetch(`/faculty/check-attendance?studentId=${student.id}&subjectName=${encodeURIComponent(subjectName)}&date=${today}&facultyId=${facultyId}`);
+                    const response = await fetch(`/faculty/check-attendance?studentId=${student.id}&subjectName=${encodeURIComponent(currentSubject.name)}&date=${today}&facultyId=${facultyId}`);
                     const result = await response.json();
                     
                     if (result.hasAttendance) {
@@ -483,68 +553,28 @@
             }
         }
         
-        // Add event listener for subject change
-        document.getElementById('attendance-subject').addEventListener('change', function() {
-            if (this.value && students.length > 0) {
-                checkExistingAttendance();
-            }
-        });
-
-        async function loadAttendanceRecords() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId');
-            
-            try {
-                const response = await fetch(`/faculty/attendance-records?facultyId=${facultyId}`);
-                const records = await response.json();
-                
-                document.getElementById('attendance-records').innerHTML = records.map(r => 
-                    `<div class="student-card">
-                        <div><strong>${r.studentName}</strong> (${r.studentId})<br><small>Subject: ${r.subjectName}<br>Date: ${r.date} | Status: ${r.status}</small></div>
-                        <button class="btn" onclick="deleteAttendance(${r.id})" style="background: #f72585; padding: 0.5rem 1rem; font-size: 0.8rem; margin-top: 0.5rem;"><i class="fas fa-trash"></i> Delete</button>
-                    </div>`
-                ).join('') || '<div class="student-card">No attendance records found</div>';
-            } catch (error) {
-                document.getElementById('attendance-records').innerHTML = '<div class="student-card">Error loading records</div>';
-            }
-        }
-        
         async function loadMarksRecords() {
+            if (!currentSubject) return;
+            
             const urlParams = new URLSearchParams(window.location.search);
-            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId');
+            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId') || 'FAC001';
             
             try {
                 const response = await fetch(`/faculty/marks-records?facultyId=${facultyId}`);
                 const records = await response.json();
                 
-                document.getElementById('marks-records').innerHTML = records.map(r => 
+                // Filter records for current subject
+                const subjectRecords = records.filter(r => r.subjectName === currentSubject.name);
+                
+                document.getElementById('marks-records').innerHTML = subjectRecords.map(r => 
                     `<div class="student-card">
-                        <div><strong>${r.studentName}</strong> (${r.studentId})<br><small>Subject: ${r.subjectName}<br>Exam: ${r.examType} | Marks: ${r.marks}</small></div>
-                        <button class="btn" onclick="deleteMarks(${r.id})" style="background: #f72585; padding: 0.5rem 1rem; font-size: 0.8rem; margin-top: 0.5rem;"><i class="fas fa-trash"></i> Delete</button>
+                        <div><strong>${r.studentName}</strong> (${r.studentId})</div>
+                        <div><strong>Exam:</strong> ${r.examType} | <strong>Marks:</strong> ${r.marks}/100</div>
+                        <button class="btn" onclick="deleteMarks('${r.id}')" style="background: #dc2626; padding: 0.5rem 1rem; font-size: 0.8rem; margin-top: 0.5rem;"><i class="fas fa-trash"></i> Delete</button>
                     </div>`
-                ).join('') || '<div class="student-card">No marks records found</div>';
+                ).join('') || '<div class="student-card">No marks records found for this subject</div>';
             } catch (error) {
-                document.getElementById('marks-records').innerHTML = '<div class="student-card">Error loading records</div>';
-            }
-        }
-        
-        async function deleteAttendance(attendanceId) {
-            if (!confirm('Are you sure you want to delete this attendance record?')) {
-                return;
-            }
-            
-            const urlParams = new URLSearchParams(window.location.search);
-            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId');
-            
-            const response = await fetch(`/faculty/delete-attendance/${attendanceId}?facultyId=${facultyId}`, {
-                method: 'DELETE'
-            });
-            
-            const result = await response.json();
-            alert(result.message);
-            
-            if (result.success) {
-                loadAttendanceRecords();
+                document.getElementById('marks-records').innerHTML = '<div class="student-card">Error loading marks records</div>';
             }
         }
         
@@ -554,7 +584,7 @@
             }
             
             const urlParams = new URLSearchParams(window.location.search);
-            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId');
+            const facultyId = urlParams.get('facultyId') || localStorage.getItem('facultyId') || 'FAC001';
             
             const response = await fetch(`/faculty/delete-marks/${marksId}?facultyId=${facultyId}`, {
                 method: 'DELETE'
@@ -568,6 +598,11 @@
             }
         }
 
+        function logout() {
+            window.location.href = '/';
+        }
+
+        // Initialize
         loadAssignedSubjects();
     </script>
     

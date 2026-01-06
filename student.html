@@ -104,22 +104,54 @@
             margin-bottom: 0.5rem;
         }
         
-        .attendance-record { 
+        .subject-card { 
             background: #f8f9fa; 
-            padding: 1rem; 
-            margin-bottom: 0.75rem; 
-            border-radius: 10px; 
+            padding: 1.5rem; 
+            margin-bottom: 1rem; 
+            border-radius: 12px; 
             display: flex; 
             justify-content: space-between; 
             align-items: center; 
             transition: var(--transition);
-            border-left: 4px solid transparent;
+            border-left: 4px solid var(--primary);
+            cursor: pointer;
         }
         
-        .attendance-record:hover {
-            transform: translateX(5px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        .subject-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.15);
+            background: #fff;
         }
+        
+        .subject-info {
+            flex: 1;
+        }
+        
+        .subject-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .class-info {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        
+        .attendance-stats {
+            text-align: right;
+        }
+        
+        .percentage {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+        
+        .percentage.good { color: #16a085; }
+        .percentage.warning { color: #f39c12; }
+        .percentage.danger { color: #e74c3c; }
         
         .status { 
             padding: 0.4rem 0.875rem; 
@@ -324,11 +356,6 @@
             <h2>Subject-wise Attendance</h2>
             <div id="subject-attendance"></div>
         </div>
-        
-        <div class="card">
-            <h2>Attendance Records</h2>
-            <div id="attendance-records"></div>
-        </div>
 
         <div class="card">
             <h2>My Timetable</h2>
@@ -374,31 +401,27 @@
             const subjectDiv = document.getElementById('subject-attendance');
             const subjectWiseHtml = Object.keys(data.subjectWise).map(subject => {
                 const subjectData = data.subjectWise[subject];
+                const percentage = parseFloat(subjectData.percentage);
+                let percentageClass = 'good';
+                if (percentage < 50) percentageClass = 'danger';
+                else if (percentage < 75) percentageClass = 'warning';
+                
                 return `
-                    <div class="attendance-record">
-                        <div>
-                            <strong>${subject}</strong><br>
-                            <small>Present: ${subjectData.present}/${subjectData.total} classes</small>
+                    <div class="subject-card" onclick="showSubjectDetails('${subject}', ${subjectData.total}, ${subjectData.present}, ${subjectData.percentage})">
+                        <div class="subject-info">
+                            <div class="subject-name">${subject}</div>
+                            <div class="class-info">
+                                Total Classes: <strong>${subjectData.total}</strong> | 
+                                Present: <strong>${subjectData.present}</strong>
+                            </div>
                         </div>
-                        <div style="text-align: right;">
-                            <div class="stat-number" style="font-size: 1.5rem; color: ${subjectData.percentage >= 75 ? '#dc2626' : '#dc2626'}">${subjectData.percentage}%</div>
+                        <div class="attendance-stats">
+                            <div class="percentage ${percentageClass}">${subjectData.percentage}%</div>
                         </div>
                     </div>
                 `;
             }).join('');
             subjectDiv.innerHTML = subjectWiseHtml || '<p>No subject attendance found.</p>';
-
-            // Display all attendance records
-            const recordsDiv = document.getElementById('attendance-records');
-            recordsDiv.innerHTML = data.attendance.map(record => `
-                <div class="attendance-record">
-                    <div>
-                        <strong>${record.subjectName || 'Subject'}</strong><br>
-                        <small>${new Date(record.date).toLocaleDateString()}</small>
-                    </div>
-                    <span class="status ${record.status}">${record.status.toUpperCase()}</span>
-                </div>
-            `).join('') || '<p>No attendance records found.</p>';
         }
 
         async function loadMarks() {
@@ -413,13 +436,18 @@
                     <td>${mark.subjectName || 'N/A'}</td>
                     <td>${mark.examType || 'N/A'}</td>
                     <td>${mark.marks}</td>
-                    <td>${new Date(mark.date).toLocaleDateString()}</td>
+                    <td>${mark.createdAt ? new Date(mark.createdAt).toLocaleDateString() : new Date(mark.date || Date.now()).toLocaleDateString()}</td>
                 </tr>
             `).join('') || '<tr><td colspan="4">No marks available.</td></tr>';
         }
 
         function logout() {
             window.location.href = '/';
+        }
+        
+        function showSubjectDetails(subjectName, totalClasses, presentClasses, percentage) {
+            const absentClasses = totalClasses - presentClasses;
+            alert(`${subjectName} Attendance Details:\n\nTotal Classes: ${totalClasses}\nPresent: ${presentClasses}\nAbsent: ${absentClasses}\nAttendance Percentage: ${percentage}%`);
         }
 
         async function loadTimetable() {

@@ -754,6 +754,14 @@
                     <div class="section-header">
                         <h2>Subjects & Timetable Management</h2>
                         <p>Manage subjects and create timetables</p>
+                        <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 1rem; margin: 1rem 0; color: #856404;">
+                            <strong>⚠️ Prerequisites:</strong>
+                            <ul style="margin: 0.5rem 0 0 1.5rem;">
+                                <li>Create <strong>students</strong> first (they determine available departments and years)</li>
+                                <li>Create <strong>faculty</strong> accounts before assigning them to timetables</li>
+                                <li>Add <strong>subjects</strong> before creating timetables</li>
+                            </ul>
+                        </div>
                     </div>
                     
                     <div class="form-container">
@@ -1095,17 +1103,34 @@
             const department = this.value;
             const yearSelect = document.getElementById('year-select');
             
+            console.log('Department selected:', department);
+            
             if (department) {
-                const response = await fetch(`/admin/department-years/${department}`);
-                const years = await response.json();
-                
-                yearSelect.innerHTML = '<option value="">Select Year</option>';
-                years.forEach(year => {
-                    yearSelect.innerHTML += `<option value="${year}">${year}</option>`;
-                });
-                yearSelect.disabled = false;
+                try {
+                    const response = await fetch(`/admin/department-years/${department}`);
+                    const years = await response.json();
+                    
+                    console.log('Years received:', years);
+                    
+                    yearSelect.innerHTML = '<option value="">Select Year</option>';
+                    
+                    if (years.length === 0) {
+                        yearSelect.innerHTML += '<option value="" disabled>No students found in this department</option>';
+                        console.log('No students found in department:', department);
+                    } else {
+                        years.forEach(year => {
+                            yearSelect.innerHTML += `<option value="${year}">${year}</option>`;
+                        });
+                        console.log('Years added to dropdown:', years);
+                    }
+                    yearSelect.disabled = false;
+                } catch (error) {
+                    console.error('Error loading years:', error);
+                    yearSelect.innerHTML = '<option value="" disabled>Error loading years</option>';
+                }
             } else {
                 yearSelect.disabled = true;
+                yearSelect.innerHTML = '<option value="">Select Year</option>';
                 document.getElementById('subject-management').style.display = 'none';
             }
         });
@@ -1149,7 +1174,10 @@
                 const subjects = await response.json();
                 
                 document.getElementById('subjects-list').innerHTML = subjects.map(s => 
-                    `<div class="user-item">${s.subjectName}</div>`
+                    `<div class="user-item">
+                        <div>${s.subjectName}</div>
+                        <button class="btn" onclick="deleteSubject('${s._id}')" style="background: #dc2626; padding: 0.5rem 1rem; font-size: 0.8rem;"><i class="fas fa-trash"></i></button>
+                    </div>`
                 ).join('') || '<div class="user-item">No subjects found</div>';
                 
                 // Load timetable section
@@ -1169,13 +1197,24 @@
             });
             
             // Load faculty list for timetable dropdown
-            const facultyResponse = await fetch('/admin/users/faculty');
-            const faculty = await facultyResponse.json();
-            const facultySelect = document.getElementById('timetable-faculty');
-            facultySelect.innerHTML = '<option value="">Select Faculty</option>';
-            faculty.forEach(f => {
-                facultySelect.innerHTML += `<option value="${f.id}">${f.name} (${f.id})</option>`;
-            });
+            try {
+                const facultyResponse = await fetch('/admin/users/faculty');
+                const faculty = await facultyResponse.json();
+                const facultySelect = document.getElementById('timetable-faculty');
+                facultySelect.innerHTML = '<option value="">Select Faculty</option>';
+                
+                if (faculty.length === 0) {
+                    facultySelect.innerHTML += '<option value="" disabled>No faculty found - create faculty first</option>';
+                    alert('No faculty members found. Please create faculty accounts first.');
+                } else {
+                    faculty.forEach(f => {
+                        facultySelect.innerHTML += `<option value="${f.id}">${f.name} (${f.id})</option>`;
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading faculty:', error);
+                document.getElementById('timetable-faculty').innerHTML = '<option value="" disabled>Error loading faculty</option>';
+            }
         }
         
         document.getElementById('timetable-form').addEventListener('submit', async (e) => {
@@ -1363,7 +1402,31 @@
             }
         }
         
-
+        
+        async function deleteSubject(subjectId) {
+            const password = prompt('Enter admin password to delete this subject:');
+            if (!password) return;
+            
+            if (password !== 'admin123') {
+                alert('Incorrect password!');
+                return;
+            }
+            
+            if (!confirm('Are you sure you want to delete this subject? This will also remove it from timetables.')) {
+                return;
+            }
+            
+            const response = await fetch(`/admin/delete-subject/${subjectId}`, {
+                method: 'DELETE'
+            });
+            
+            const result = await response.json();
+            alert(result.message);
+            
+            if (result.success) {
+                loadSubjects();
+            }
+        }
 
         loadUsers();
     </script>

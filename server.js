@@ -204,17 +204,40 @@ app.get('/admin/users/:role', async (req, res) => {
 
 app.get('/admin/department-years/:department', async (req, res) => {
     try {
+        const department = req.params.department;
+        console.log('Getting years for department:', department);
+        
         if (useDatabase) {
-            const years = await dbHelpers.getDistinct(db, 'users', 'joinYear', { 
-                department: req.params.department, 
+            // First check if any students exist for this department
+            const students = await dbHelpers.findUsers(db, { 
+                department: department, 
                 role: 'student' 
             });
-            res.json(years.filter(y => y));
+            console.log('Students found:', students.length);
+            
+            if (students.length === 0) {
+                console.log('No students found for department:', department);
+                return res.json([]);
+            }
+            
+            // Get unique years
+            const years = [...new Set(students
+                .filter(s => s.joinYear && s.joinYear !== null)
+                .map(s => s.joinYear)
+            )];
+            
+            console.log('Years found:', years);
+            res.json(years);
         } else {
-            const years = [...new Set(fallbackUsers.student.filter(s => s.department === req.params.department).map(s => s.joinYear))];
+            const years = [...new Set(fallbackUsers.student
+                .filter(s => s.department === department && s.joinYear)
+                .map(s => s.joinYear)
+            )];
+            console.log('Fallback years:', years);
             res.json(years);
         }
     } catch (error) {
+        console.error('Error getting department years:', error);
         res.json([]);
     }
 });
@@ -266,21 +289,55 @@ app.get('/faculty/assigned-subjects', async (req, res) => {
     try {
         let facultyId = req.query.facultyId;
         
-        if (!facultyId && useDatabase) {
-            const faculty = await dbHelpers.findUser(db, { role: 'faculty' });
-            if (faculty) facultyId = faculty.id;
-        }
+        console.log('Getting assigned subjects for faculty:', facultyId);
         
-        if (!facultyId) return res.json([]);
+        if (!facultyId) {
+            console.log('No facultyId provided');
+            return res.json([]);
+        }
         
         if (useDatabase) {
             const timetableData = await dbHelpers.findTimetable(db, { facultyId });
-            res.json(timetableData);
+            console.log('Timetable data found:', timetableData.length, 'entries');
+            
+            // Get unique subjects with department and year info
+            const uniqueSubjects = [];
+            const seen = new Set();
+            
+            for (const entry of timetableData) {
+                const key = `${entry.subjectName}-${entry.department}-${entry.joinYear}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    uniqueSubjects.push({
+                        subjectName: entry.subjectName,
+                        department: entry.department,
+                        joinYear: entry.joinYear
+                    });
+                }
+            }
+            
+            console.log('Unique subjects:', uniqueSubjects);
+            res.json(uniqueSubjects);
         } else {
             res.json([]);
         }
     } catch (error) {
         console.error('Get assigned subjects error:', error);
+        res.json([]);
+    }
+});
+
+app.get('/faculty/students', async (req, res) => {
+    try {
+        if (useDatabase) {
+            const students = await dbHelpers.findUsers(db, { role: 'student' });
+            const safeStudents = students.map(({ password, ...student }) => student);
+            res.json(safeStudents);
+        } else {
+            res.json(fallbackUsers.student);
+        }
+    } catch (error) {
+        console.error('Get students error:', error);
         res.json([]);
     }
 });
@@ -360,18 +417,83 @@ app.post('/faculty/marks', async (req, res) => {
     }
 });
 
-app.get('/faculty/students', async (req, res) => {
+app.get('/faculty/attendance-records', async (req, res) => {
     try {
+        const facultyId = req.query.facultyId;
+        if (!facultyId) return res.json([]);
+        
         if (useDatabase) {
-            const students = await dbHelpers.findUsers(db, { role: 'student' });
-            const safeStudents = students.map(({ password, ...student }) => student);
-            res.json(safeStudents);
+            const attendance = await dbHelpers.findAttendance(db, { facultyId });
+            
+            // Get student names
+            const enrichedRecords = [];
+            for (const record of attendance) {
+                const student = await dbHelpers.findUser(db, { id: record.studentId, role: 'student' });
+                enrichedRecords.push({
+                    ...record,
+                    id: record._id,
+                    studentName: student ? student.name : 'Unknown Student'
+                });
+            }
+            
+            res.json(enrichedRecords);
         } else {
-            res.json(fallbackUsers.student);
+            res.json([]);
         }
     } catch (error) {
-        console.error('Get students error:', error);
+        console.error('Get attendance records error:', error);
         res.json([]);
+    }
+});
+
+app.get('/faculty/marks-records', async (req, res) => {
+    try {
+        const facultyId = req.query.facultyId;
+        if (!facultyId) return res.json([]);
+        
+        if (useDatabase) {
+            const marks = await dbHelpers.findMarks(db, { facultyId });
+            
+            // Get student names
+            const enrichedRecords = [];
+            for (const record of marks) {
+                const student = await dbHelpers.findUser(db, { id: record.studentId, role: 'student' });
+                enrichedRecords.push({
+                    ...record,
+                    id: record._id,
+                    studentName: student ? student.name : 'Unknown Student'
+                });
+            }
+            
+            res.json(enrichedRecords);
+        } else {
+            res.json([]);
+        }
+    } catch (error) {
+        console.error('Get marks records error:', error);
+        res.json([]);
+    }
+});
+
+app.delete('/faculty/delete-attendance/:id', async (req, res) => {
+    try {
+        if (useDatabase) {
+            await dbHelpers.deleteAttendance(db, req.params.id);
+        }
+        res.json({ success: true, message: 'Attendance record deleted successfully' });
+    } catch (error) {
+        res.json({ success: false, message: 'Error deleting attendance record' });
+    }
+});
+
+app.delete('/faculty/delete-marks/:id', async (req, res) => {
+    try {
+        if (useDatabase) {
+            await dbHelpers.deleteMarks(db, req.params.id);
+        }
+        res.json({ success: true, message: 'Marks record deleted successfully' });
+    } catch (error) {
+        res.json({ success: false, message: 'Error deleting marks record' });
     }
 });
 
@@ -456,6 +578,17 @@ app.get('/student/:id/marks', async (req, res) => {
 });
 
 // Delete endpoints
+app.delete('/admin/delete-subject/:id', async (req, res) => {
+    try {
+        if (useDatabase) {
+            await dbHelpers.deleteSubject(db, req.params.id);
+        }
+        res.json({ success: true, message: 'Subject deleted successfully' });
+    } catch (error) {
+        res.json({ success: false, message: 'Error deleting subject' });
+    }
+});
+
 app.delete('/admin/delete-user/:id', async (req, res) => {
     try {
         if (useDatabase) {
@@ -496,6 +629,53 @@ app.delete('/admin/clear-marks', async (req, res) => {
         res.json({ success: true, message: 'All marks cleared' });
     } catch (error) {
         res.json({ success: false, message: 'Error clearing marks' });
+    }
+});
+
+app.delete('/admin/clear-timetable', async (req, res) => {
+    try {
+        if (useDatabase) {
+            await dbHelpers.clearAllTimetable(db);
+        }
+        res.json({ success: true, message: 'All timetable entries cleared' });
+    } catch (error) {
+        res.json({ success: false, message: 'Error clearing timetable' });
+    }
+});
+
+// Student timetable endpoint
+app.get('/student/:id/timetable', async (req, res) => {
+    try {
+        if (useDatabase) {
+            const student = await dbHelpers.findUser(db, { id: req.params.id, role: 'student' });
+            
+            if (!student) return res.json([]);
+            
+            const timetable = await dbHelpers.findTimetable(db, {
+                department: student.department,
+                joinYear: student.joinYear
+            });
+            
+            // Get faculty names
+            const timetableWithFaculty = [];
+            for (const entry of timetable) {
+                const faculty = await dbHelpers.findUser(db, { id: entry.facultyId, role: 'faculty' });
+                timetableWithFaculty.push({
+                    dayOfWeek: entry.dayOfWeek,
+                    timeSlot: entry.timeSlot,
+                    subjectName: entry.subjectName,
+                    facultyName: faculty ? faculty.name : 'TBA',
+                    facultyId: entry.facultyId
+                });
+            }
+            
+            res.json(timetableWithFaculty);
+        } else {
+            res.json([]);
+        }
+    } catch (error) {
+        console.error('Get student timetable error:', error);
+        res.json([]);
     }
 });
 

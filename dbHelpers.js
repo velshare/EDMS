@@ -104,10 +104,7 @@ const dbHelpers = {
     return await db.collection('timetable').deleteMany({});
   },
 
-  // Utility functions
-  async getDistinct(db, collection, field, query = {}) {
-    return await db.collection(collection).distinct(field, query);
-  }
+  // Utility functions - removed getDistinct due to MongoDB API v1 restrictions
 };
 
 module.exports = dbHelpers;
